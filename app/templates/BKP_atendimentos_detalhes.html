@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>Detalhe do Atendimento</h2>
+
+  <p>
+    <a href="/atendimentos">Voltar ao histórico</a> |
+    <a href="/painel">Painel</a> |
+    <a href="/logout">Sair</a>
+  </p>
+
+  <hr>
+
+  <p><b>ID:</b> {{ atendimento.id }}</p>
+  <!-- <p><b>Data:</b> {{ atendimento.created_at.strftime("%d/%m/%Y %H:%M") if atendimento.created_at else "-" }}</p> -->
+  <p><b>Data:</b> {{ atendimento.created_at|dt_br }}</p>
+  <p><b>Família:</b> {{ atendimento.family.responsavel_nome }}</p>
+  <p><b>Total:</b> R$ {{ atendimento.total_valor }}</p>
+  <p><b>Observação:</b> {{ atendimento.observacao or "-" }}</p>
+
+  <hr>
+
+  <h3>Itens</h3>
+
+  {% if atendimento.itens and atendimento.itens|length > 0 %}
+    <table border="1" cellpadding="8" cellspacing="0">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Qtd</th>
+          <th>Preço (R$)</th>
+          <th>Subtotal (R$)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in atendimento.itens %}
+          <tr>
+            <td>{{ item.product.nome if item.product else "-" }}</td>
+            <td>{{ item.quantidade }}</td>
+            <td>R$ {{ item.preco_unitario }}</td>
+            <td>R$ {{ item.subtotal }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Nenhum item registrado neste atendimento.</p>
+  {% endif %}
+{% endblock %}

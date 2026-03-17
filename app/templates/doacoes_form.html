@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block content %}
+
+  <div class="page-actions">
+    <div>
+      <h1 class="page-title">Nova doação</h1>
+      <p class="page-subtitle">Entrada de estoque via doação (origem + itens + observação).</p>
+
+      <div class="breadcrumbs">
+        <a href="/painel">Home</a> <span>›</span>
+        <a href="/doacoes">Doações</a> <span>›</span>
+        <span>Nova</span>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn btn-ghost" href="/painel">Voltar</a>
+      <a class="btn btn-ghost" href="/doacoes">Ver doações</a>
+      <a class="btn btn-ghost" href="/logout">Sair</a>
+    </div>
+  </div>
+
+  <div class="card">
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="alert error">{{ messages[0] }}</div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" class="ms-form">
+
+      <div class="ms-grid">
+        <div class="ms-field ms-full">
+          <label>Canal de origem (obrigatório) <span class="req">*</span></label>
+          <select name="origem" required onchange="toggleOutros(this.value)">
+            <option value="">Selecione</option>
+
+            {# ✅ Garante o Culto de Quarta mesmo se o backend não enviar #}
+            {% if origens is defined and "Culto (Quarta-feira)" not in origens %}
+              <option value="Culto (Quarta-feira)">Culto (Quarta-feira)</option>
+            {% endif %}
+
+            {% for o in origens %}
+              <option value="{{ o }}">{{ o }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="ms-field ms-full" id="campo_outros" style="display:none;">
+          <label>Especifique (Outros)</label>
+          <input type="text" name="origem_outros" placeholder="Ex: Vizinho, ONG, Feira, etc.">
+        </div>
+      </div>
+
+      <hr class="hr-soft">
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <div class="page-title" style="font-size:16px; margin:0;">Itens (até <span id="maxItens">12</span>)</div>
+
+        <button class="btn btn-ghost" type="button" id="btnAddItem">
+          + Adicionar item
+        </button>
+      </div>
+
+      <div class="items-wrap" style="margin-top:12px;">
+        {% set MAX_ITENS = 12 %}
+        {% set VISIVEIS_INICIAIS = 5 %}
+
+        {% for i in range(1, MAX_ITENS + 1) %}
+          <div class="item-row js-item-row {% if i > VISIVEIS_INICIAIS %}is-hidden{% endif %}">
+            <div class="ms-field">
+              <label>Produto</label>
+              <select name="produto_{{ i }}">
+                <option value="">Selecione um produto</option>
+                {% for p in produtos %}
+                  <option value="{{ p.id }}">{{ p.nome }} (Estoque atual: {{ p.estoque_atual or 0 }})</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="ms-field">
+              <label>Qtd</label>
+              <input type="number" name="qtd_{{ i }}" placeholder="0" min="0" step="1">
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <hr class="hr-soft">
+
+      <div class="ms-grid">
+        <div class="ms-field ms-full">
+          <label>Observação (opcional)</label>
+          <textarea name="observacao" placeholder="Ex: doação recebida após o culto / caixa com itens variados"></textarea>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Registrar doação</button>
+        <a class="btn btn-ghost" href="/doacoes">Cancelar</a>
+      </div>
+
+    </form>
+  </div>
+
+  <style>
+    /* Só pro botão + funcionar visualmente sem quebrar seu CSS atual */
+    .is-hidden { display: none; }
+  </style>
+
+  <script>
+    function toggleOutros(valor) {
+      var el = document.getElementById("campo_outros");
+      if (valor === "Outros") el.style.display = "block";
+      else el.style.display = "none";
+    }
+
+    // ✅ Mostrar mais itens com botão "+"
+    (function(){
+      const btn = document.getElementById("btnAddItem");
+      const rows = Array.from(document.querySelectorAll(".js-item-row"));
+      const hidden = () => rows.filter(r => r.classList.contains("is-hidden"));
+
+      btn.addEventListener("click", function(){
+        const next = hidden()[0];
+        if (!next) {
+          btn.disabled = true;
+          btn.textContent = "Limite atingido";
+          return;
+        }
+        next.classList.remove("is-hidden");
+
+        // foca no select do produto recém aberto
+        const sel = next.querySelector("select");
+        if (sel) sel.focus();
+
+        // se não tiver mais, desabilita
+        if (!hidden().length) {
+          btn.disabled = true;
+          btn.textContent = "Limite atingido";
+        }
+      });
+    })();
+  </script>
+
+{% endblock %}

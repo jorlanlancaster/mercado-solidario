@@ -1,0 +1,41 @@
+{% extends "base_login.html" %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+{% endblock %}
+
+{% block content %}
+  <div class="login-page">
+    <div class="login-card">
+
+      <div class="login-logo">
+        <!-- Se você não tiver o arquivo, pode comentar o <img> -->
+        <img src="{{ url_for('static', filename='images/logo_ms_horizontal_preta.png') }}" alt="Logo" onerror="this.style.display='none'">
+      </div>
+
+      <h2 class="login-title">Login</h2>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="login-msg">{{ messages[0] }}</div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="post" class="login-form">
+        <label>Usuário</label>
+        <input name="username" autocomplete="username" required />
+
+        <label>Senha</label>
+        <input name="password" type="password" autocomplete="current-password" required />
+
+        <button type="submit">Entrar</button>
+   
+
+        <div class="login-links">
+          <a href="#" onclick="return false;">Esqueceu sua senha?</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+{% endblock %}

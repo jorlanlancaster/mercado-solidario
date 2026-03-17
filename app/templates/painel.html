@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="home-wrap">
+  <div class="dash-main">
+
+
+    <h1 class="home-title">Painel</h1>
+    <p class="home-sub">Bem-vindo, {{ current_user.username }}. Use o menu lateral para navegar.</p>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Famílias ativas</div>
+        <div class="kpi-value">{{ familias_ativas }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Produtos ativos</div>
+        <div class="kpi-value">{{ produtos_total }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Doações registradas</div>
+        <div class="kpi-value">{{ doacoes_total }}</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Atendimentos</div>
+        <div class="kpi-value">{{ atendimentos_total }}</div>
+      </div>
+    </div>
+
+    <div class="home-section">
+      <h2 class="home-h2">Ações rápidas</h2>
+      <div class="quick-grid">
+        <a class="quick-btn" href="/doacoes/nova">Nova doação</a>
+        <a class="quick-btn" href="/atendimentos/novo">Novo atendimento</a>
+        <a class="quick-btn" href="/familias/nova">Cadastrar família</a>
+        <a class="quick-btn" href="/produtos">Cadastrar produto e estoque</a>
+      </div>
+    </div>
+
+    <!-- Listas -->
+    <div class="home-section">
+      <div class="two-col one-col">
+
+        <!-- Estoque baixo (estilizado) -->
+        <div class="panel-box">
+          <div class="ms-card-head">
+            <div class="ms-card-title">
+              <span class="ms-icon-warn">⚠️</span>
+              <div>
+                <div class="ms-title">Estoque baixo</div>
+                <div class="ms-subtitle">Itens próximos/abaixo do mínimo para reposição.</div>
+              </div>
+            </div>
+            <a class="ms-link" href="/produtos">Ver produtos</a>
+          </div>
+
+          <div class="ms-table-wrap">
+            <table class="mini-table ms-mini-table">
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th class="ms-right" style="width:110px;">Atual</th>
+                  <th class="ms-right" style="width:110px;">Mínimo</th>
+                  <th style="width:120px;">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in estoque_baixo %}
+                  {% set atual = (p.estoque_atual or 0) %}
+                  {% set minimo = (p.estoque_minimo or 0) %}
+                  {% set critico = (atual < minimo) %}
+                  {% set atencao = (atual == minimo) %}
+                  <tr class="{% if critico %}ms-row-danger{% elif atencao %}ms-row-warn{% endif %}">
+                    <td class="ms-prod">
+                      <div class="ms-prod-name">{{ p.nome }}</div>
+                      <div class="ms-prod-meta">Repor quando chegar no mínimo</div>
+                    </td>
+                    <td class="ms-right">
+                      <span class="ms-num {% if critico %}ms-num-danger{% elif atencao %}ms-num-warn{% endif %}">
+                        {{ atual }}
+                      </span>
+                    </td>
+                    <td class="ms-right">
+                      <span class="ms-num">{{ minimo }}</span>
+                    </td>
+                    <td>
+                      {% if critico %}
+                        <span class="ms-pill ms-pill-danger">Crítico</span>
+                      {% elif atencao %}
+                        <span class="ms-pill ms-pill-warn">Atenção</span>
+                      {% else %}
+                        <span class="ms-pill ms-pill-ok">OK</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="4" class="ms-empty">
+                      ✅ Nenhum item com estoque baixo no momento.
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="ms-card-foot">
+            <span class="ms-muted">Dica: ajuste o “estoque mínimo” em Produtos para evitar alertas falsos.</span>
+          </div>
+
+          <style>
+            /* Estilo local (somente este bloco) - não quebra o resto do sistema */
+            .ms-card-head{
+              display:flex;
+              align-items:flex-start;
+              justify-content:space-between;
+              gap:12px;
+              margin-bottom:12px;
+            }
+            .ms-card-title{
+              display:flex;
+              gap:10px;
+              align-items:flex-start;
+            }
+            .ms-icon-warn{
+              width:34px; height:34px;
+              display:inline-flex;
+              align-items:center;
+              justify-content:center;
+              border-radius:10px;
+              background: rgba(245,158,11,.12);
+              border: 1px solid rgba(245,158,11,.22);
+              font-size:16px;
+              flex: 0 0 auto;
+            }
+            .ms-title{
+              font-weight:800;
+              color:#0f172a;
+              font-size:14px;
+              margin: 0 0 2px;
+            }
+            .ms-subtitle{
+              font-size:12px;
+              color:#64748b;
+              margin:0;
+            }
+            .ms-link{
+              color:#f68712;
+              text-decoration:none;
+              font-weight:700;
+              font-size:13px;
+              white-space:nowrap;
+              padding:8px 10px;
+              border-radius:10px;
+              border:1px solid rgba(15,23,42,.08);
+              background: rgba(255,255,255,.7);
+            }
+            .ms-link:hover{
+              background: rgba(31,143,255,.06);
+              border-color: rgba(31,143,255,.22);
+            }
+
+            .ms-table-wrap{
+              border: 1px solid rgba(15,23,42,.08);
+              border-radius: 12px;
+              overflow:hidden;
+            }
+            .ms-mini-table thead th{
+              font-size:12px;
+              color:#64748b;
+              background: rgba(15,23,42,.03);
+            }
+            .ms-mini-table td{
+              vertical-align: middle;
+            }
+            .ms-right{ text-align:right; }
+
+            .ms-prod-name{ font-weight:800; color:#0f172a; }
+            .ms-prod-meta{ font-size:12px; color:#94a3b8; margin-top:2px; }
+
+            .ms-num{
+              display:inline-flex;
+              min-width: 34px;
+              justify-content:flex-end;
+              font-weight:800;
+              color:#0f172a;
+            }
+            .ms-num-danger{ color:#ef4444; }
+            .ms-num-warn{ color:#f59e0b; }
+
+            .ms-pill{
+              display:inline-flex;
+              align-items:center;
+              justify-content:center;
+              padding: 4px 10px;
+              border-radius: 999px;
+              font-size: 12px;
+              font-weight: 800;
+              border: 1px solid transparent;
+              white-space: nowrap;
+            }
+            .ms-pill-danger{
+              color:#ef4444;
+              background: rgba(239,68,68,.08);
+              border-color: rgba(239,68,68,.22);
+            }
+            .ms-pill-warn{
+              color:#f59e0b;
+              background: rgba(245,158,11,.10);
+              border-color: rgba(245,158,11,.22);
+            }
+            .ms-pill-ok{
+              color:#16a34a;
+              background: rgba(22,163,74,.08);
+              border-color: rgba(22,163,74,.20);
+            }
+
+            .ms-row-danger{ background: rgba(239,68,68,.04); }
+            .ms-row-warn{ background: rgba(245,158,11,.04); }
+
+            .ms-empty{
+              padding: 14px 12px !important;
+              color:#64748b;
+              font-size: 13px;
+            }
+
+            .ms-card-foot{
+              margin-top: 10px;
+              padding-top: 10px;
+              border-top: 1px solid rgba(15,23,42,.06);
+            }
+            .ms-muted{
+              color:#64748b;
+              font-size: 12px;
+            }
+          </style>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Rodapé com mensagens rotativas -->
+    <div class="dash-quotes">
+      <div class="dash-quote">
+        <span class="dash-quote-icon">💛</span>
+        <span id="dashQuoteText">Onde o amor de Jesus chega, a dignidade volta a florescer.</span>
+      </div>
+    </div>
+
+  </div>  <!-- /dash-main -->
+  </div>  <!-- /home-wrap -->
+
+<script>
+  const DASH_QUOTES = [
+    "Onde o amor de Jesus chega, a dignidade volta a florescer.",
+    "Não entregamos apenas alimentos; entregamos dignidade, esperança e cuidado.",
+    "Cada doação é o evangelho se tornando cuidado real.",
+    "Quem é alcançado por Jesus, aprende a cuidar de pessoas com dignidade.",
+    "No Mercado Solidário, a provisão vem acompanhada de amor e respeito.",
+    "Toda contribuição se transforma em esperança na mesa e dignidade no coração.",
+    "Porque em Cristo ninguém é invisível, e ninguém caminha sozinho.",
+    "Mais do que alimento, oferecemos cuidado, valor e esperança.",
+    "O evangelho nos move a transformar doações em dignidade.",
+    "Quando o coração é transformado por Jesus, o cuidado se torna ação."
+  ];
+
+  let dashQuoteIndex = 0;
+  const el = document.getElementById("dashQuoteText");
+
+  function nextDashQuote() {
+    dashQuoteIndex = (dashQuoteIndex + 1) % DASH_QUOTES.length;
+    el.style.opacity = 0;
+    setTimeout(() => {
+      el.textContent = DASH_QUOTES[dashQuoteIndex];
+      el.style.opacity = 1;
+    }, 250);
+  }
+
+  // ✅ 10 segundos
+  setInterval(nextDashQuote, 10000);
+</script>
+
+<style>
+  /* ✅ Agora o dash-main vira “coluna” e ocupa a altura -> empurra a faixa pro rodapé */
+  .dash-main{
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 120px); /* margem segura para topo/paddings */
+  }
+
+  /* ✅ faixa centralizada e mais próxima do rodapé */
+  .dash-quotes{
+    margin-top: auto;
+    padding-top: 40px;
+    padding-bottom: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  .dash-quote{
+    width: min(760px, 100%);
+    background: rgba(31,143,255,.06);
+    border: 1px solid rgba(31,143,255,.18);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .dash-quote-icon{
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(245,158,11,.14);
+    border: 1px solid rgba(245,158,11,.25);
+    flex: 0 0 auto;
+  }
+
+  #dashQuoteText{
+    font-weight: 700;
+    font-style: italic;
+    color: #0f172a;
+    transition: opacity .25s ease;
+  }
+</style>
+
+{% endblock %}

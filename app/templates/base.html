@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Mercado Solidário - Lírio Armação{% endblock %}</title>
+
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/fav_icon_MS.png') }}">
+
+
+
+  {# CSS do sistema (pós-login) #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+
+  {# Ícones (Font Awesome) - opcional, mas ajuda muito #}
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body class="app-body">
+
+  <div class="app-layout">
+
+    <!-- SIDEBAR (só aparece para usuário logado) -->
+    {% if current_user.is_authenticated %}
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <div class="brand">
+            <img
+              class="brand-logo"
+              src="{{ url_for('static', filename='images/logo_ms_horizontal_branca.png') }}"
+              alt="Mercado Solidário"
+              onerror="this.style.display='none'"
+            >
+          </div>
+
+        </br>
+
+          <!-- <div class="search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Buscar..." oninput="return false;">
+          </div> -->
+        </div>
+
+        <nav class="menu">
+
+          <a class="menu-item" href="/painel">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+          </a>
+
+          <div class="menu-group">
+            <div class="menu-group-title">
+              <i class="fa-solid fa-folder-open"></i>
+              <span>Cadastros</span>
+            </div>
+            <div class="menu-sub">
+              <a href="/familias">Famílias</a>
+              <a href="/produtos">Produto e Estoque</a>
+            </div>
+          </div>
+
+          <div class="menu-group">
+            <div class="menu-group-title">
+              <i class="fa-solid fa-gear"></i>
+              <span>Operação</span>
+            </div>
+            <div class="menu-sub">
+              <a href="/creditos">Crédito por Família</a>
+              <a href="/doacoes">Doações (entrada)</a>
+            </div>
+          </div>
+
+          <div class="menu-group">
+            <div class="menu-group-title">
+              <i class="fa-solid fa-cart-shopping"></i>
+              <span>Atendimento</span>
+            </div>
+            <div class="menu-sub">
+              <a href="/atendimentos/novo">Novo Atendimento</a>
+              <a href="/atendimentos">Histórico</a>
+            </div>
+          </div>
+
+          <div class="menu-group">
+            <div class="menu-group-title">
+              <i class="fa-solid fa-chart-line"></i>
+              <span>Relatórios</span>
+            </div>
+            <div class="menu-sub">
+              <a href="/relatorios">Exportação CSV</a>
+              <a href="/financeiro">Financeiro (Resumo)</a>
+            </div>
+          </div>
+
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="user-mini">
+            <div class="user-dot"></div>
+            <div class="user-name">{{ current_user.username }}</div>
+          </div>
+          <a class="logout" href="/logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Sair</span>
+          </a>
+        </div>
+      </aside>
+    {% endif %}
+
+    <!-- CONTEÚDO -->
+    <main class="main">
+      <div class="content">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+
+  </div>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

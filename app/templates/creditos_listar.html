@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Créditos por família</h1>
+      <p class="page-subtitle">Acompanhe o saldo e gerencie concessões de crédito por família.</p>
+    </div>
+
+    <div class="breadcrumbs">
+      <a href="/painel">Home</a>
+      <span>›</span>
+      <span>Créditos</span>
+    </div>
+  </div>
+
+  <div class="page-actions">
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn btn-ghost" href="/painel">Voltar</a>
+      <a class="btn btn-ghost" href="/familias">Famílias</a>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn btn-ghost" href="/logout">Sair</a>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="card" style="border-color: rgba(22,163,74,.20); background: rgba(22,163,74,.06); color:#166534; margin-bottom: 14px;">
+        {{ messages[0] }}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th style="width:80px;">ID</th>
+          <th>Responsável</th>
+          <th>Bairro</th>
+          <th class="right nowrap">Saldo (R$)</th>
+          <th class="nowrap" style="width:220px;">Ações</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for f in familias %}
+          {% set saldo = (f.saldo_creditos or 0) %}
+          <tr>
+            <td class="nowrap">{{ f.id }}</td>
+            <td><b>{{ f.responsavel_nome }}</b></td>
+            <td>{{ f.bairro or "-" }}</td>
+
+            <td class="right nowrap">
+              R$ {{ ("%.2f"|format(saldo)).replace(".", ",") }}
+            </td>
+
+            <td class="nowrap">
+              <div class="action-links">
+                <a href="/creditos/{{ f.id }}/conceder">Conceder</a>
+
+                <a href="/creditos/{{ f.id }}/historico">Histórico</a>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5" style="color:#64748b; padding: 16px;">
+              Nenhuma família encontrada.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+{% endblock %}

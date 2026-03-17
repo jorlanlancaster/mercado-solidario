@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block content %}
+
+  <h1 class="page-title">Financeiro (Resumo)</h1>
+  <p class="page-subtitle">Visão geral do Crédito Solidário e indicadores de doações/consumo.</p>
+
+  <div class="page-actions">
+    <div class="breadcrumbs">
+      <a href="/painel">Home</a>
+      <span>›</span>
+      <span>Financeiro</span>
+      <span>›</span>
+      <span>Resumo</span>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn btn-ghost" href="/painel">Voltar</a>
+      <a class="btn btn-ghost" href="/logout">Sair</a>
+    </div>
+  </div>
+
+  <!-- Crédito Solidário -->
+  <div class="card" style="margin-bottom:14px;">
+    <div style="font-weight:900; color:#0f172a; margin-bottom:10px;">
+      Crédito Solidário
+    </div>
+
+    <table class="table">
+      <tbody>
+        <tr>
+          <td style="font-weight:800;">Total concedido (entradas)</td>
+          <td class="right nowrap">R$ {{ total_entradas }}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:800;">Total utilizado (saídas)</td>
+          <td class="right nowrap">R$ {{ total_saidas }}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:800;">Saldo líquido (entradas - saídas)</td>
+          <td class="right nowrap">R$ {{ saldo_liquido }}</td>
+        </tr>
+        <tr>
+          <td style="font-weight:800;">Saldo total nas famílias</td>
+          <td class="right nowrap">R$ {{ saldo_total_familias }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(15,23,42,.08); color:#64748b; font-size:13px;">
+      <b style="color:#0f172a;">Observação:</b> “Saldo líquido” deve bater com “Saldo total nas famílias”.
+    </div>
+  </div>
+
+  <!-- Origens -->
+  <div class="card" style="margin-bottom:14px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px;">
+      <div style="font-weight:900; color:#0f172a;">Origens de doação (Top)</div>
+      <div style="color:#64748b; font-size:13px;">Ranking por volume</div>
+    </div>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Origem</th>
+          <th class="right">Qtde de doações</th>
+          <th class="right">Total de itens</th>
+          <th class="right nowrap">Última doação</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in top_origens %}
+          <tr>
+            <td style="font-weight:700;">{{ row.origem or "-" }}</td>
+            <td class="right">{{ row.qtd_doacoes }}</td>
+            <td class="right">{{ row.total_itens }}</td>
+            <td class="right nowrap">
+              {% if row.ultima_doacao %}
+                {{ row.ultima_doacao|dt_br }}
+              {% else %}
+                -
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="4" style="color:#64748b;">Sem dados</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Produtos mais doados -->
+  <div class="card" style="margin-bottom:14px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px;">
+      <div style="font-weight:900; color:#0f172a;">Produtos mais doados (Top)</div>
+      <div style="color:#64748b; font-size:13px;">Quantidade total</div>
+    </div>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th class="right">Quantidade</th>
+          <th class="right">Em quantas doações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in top_produtos_doados %}
+          <tr>
+            <td style="font-weight:700;">{{ row.produto }}</td>
+            <td class="right">{{ row.quantidade }}</td>
+            <td class="right">{{ row.qtd_doacoes }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="3" style="color:#64748b;">Sem dados</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Produtos mais consumidos -->
+  <div class="card">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px;">
+      <div style="font-weight:900; color:#0f172a;">Produtos mais consumidos (Top)</div>
+      <div style="color:#64748b; font-size:13px;">Quantidade total</div>
+    </div>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th class="right">Quantidade</th>
+          <th class="right">Em quantos atendimentos</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in top_produtos_consumidos %}
+          <tr>
+            <td style="font-weight:700;">{{ row.produto }}</td>
+            <td class="right">{{ row.quantidade }}</td>
+            <td class="right">{{ row.qtd_atendimentos }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="3" style="color:#64748b;">Sem dados</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+{% endblock %}

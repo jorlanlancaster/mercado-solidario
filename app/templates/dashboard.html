@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+
+  <h2>Painel</h2>
+
+  <p>Bem-vindo, {{ current_user.username }}.</p>
+
+  <p>
+    <a href="/familias">Famílias</a> |
+    <a href="/produtos">Produtos e Estoque</a> |
+    <a href="/creditos">Créditos</a> |
+    <a href="/atendimentos">Atendimentos</a> |
+    <a href="/logout">Sair</a>
+  </p>
+
+{% endblock %}

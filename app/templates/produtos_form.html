@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block content %}
+
+  <h1 class="page-title">{{ "Editar produto" if produto else "Novo produto" }}</h1>
+  <p class="page-subtitle">Cadastre um produto e defina unidade, estoque e preço (crédito solidário).</p>
+
+  <div class="page-actions">
+    <div class="breadcrumbs">
+      <a href="/painel">Home</a>
+      <span>›</span>
+      <a href="/produtos">Produtos</a>
+      <span>›</span>
+      <span>{{ "Editar" if produto else "Novo" }}</span>
+    </div>
+
+    <div style="display:flex; gap:10px; align-items:center;">
+      <a class="btn btn-ghost" href="/produtos">Voltar</a>
+      <a class="btn btn-ghost" href="/logout">Sair</a>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="card" style="border-color: rgba(239,68,68,.25); background: rgba(239,68,68,.06); color:#991b1b; margin-bottom: 14px;">
+        {{ messages[0] }}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="card">
+    <form method="post" class="ms-form">
+
+      <div class="ms-grid">
+
+        <div class="ms-field">
+          <label>Nome do produto <span class="req">*</span></label>
+          <input
+            name="nome"
+            placeholder="Ex: Arroz"
+            value="{{ produto.nome if produto else '' }}"
+            required
+          />
+        </div>
+
+        <div class="ms-field">
+          <label>Categoria</label>
+          <input
+            name="categoria"
+            placeholder="Ex: Grão, Higiene, Limpeza..."
+            value="{{ produto.categoria if produto else '' }}"
+          />
+        </div>
+
+        <div class="ms-field">
+          <label>Unidade (ex: un, kg, pct)</label>
+          <input
+            name="unidade"
+            placeholder="Ex: kg"
+            value="{{ produto.unidade if produto else '' }}"
+          />
+        </div>
+
+        <div class="ms-field">
+          <label>Preço (Crédito Solidário - R$) <span class="req">*</span></label>
+          <input
+            type="number"
+            name="preco"
+            min="0"
+            step="1"
+            placeholder="Ex: 7"
+            value="{{ produto.preco if produto else '' }}"
+            required
+          >
+        </div>
+
+        <div class="ms-field">
+          <label>Estoque atual</label>
+          <input
+            type="number"
+            name="estoque_atual"
+            min="0"
+            placeholder="0"
+            value="{{ produto.estoque_atual if produto else 0 }}"
+          />
+        </div>
+
+        <div class="ms-field">
+          <label>Estoque mínimo</label>
+          <input
+            type="number"
+            name="estoque_minimo"
+            min="0"
+            placeholder="0"
+            value="{{ produto.estoque_minimo if produto else 0 }}"
+          />
+        </div>
+
+        {% if produto %}
+          <div class="ms-field ms-full">
+            <label>Status</label>
+            <div class="ms-check">
+              <input type="checkbox" name="ativo" {% if produto.ativo %}checked{% endif %} />
+              <span>Ativo</span>
+            </div>
+          </div>
+        {% endif %}
+
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Salvar</button>
+        <a class="btn btn-ghost" href="/produtos">Cancelar</a>
+      </div>
+
+    </form>
+  </div>
+
+{% endblock %}

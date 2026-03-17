@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+
+  <div class="page-actions">
+    <div>
+      <h1 class="page-title">Famílias</h1>
+      <p class="page-subtitle">Gerencie as famílias cadastradas e o status (ativa/inativa).</p>
+    </div>
+
+    <div class="breadcrumbs">
+      <a href="/painel">Home</a>
+      <span>›</span>
+      <span>Famílias</span>
+    </div>
+  </div>
+
+  <div class="page-actions">
+    <div>
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="card" style="padding: 12px; border-left: 4px solid #16a34a;">
+            <span style="color:#16a34a; font-weight:700;">{{ messages[0] }}</span>
+          </div>
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <div style="display:flex; gap:10px; align-items:center;">
+      <a class="btn btn-primary" href="/familias/nova">Nova família</a>
+      <a class="btn btn-ghost" href="/painel">Voltar</a>
+      <a class="btn btn-ghost" href="/logout">Sair</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="nowrap">ID</th>
+          <th>Responsável</th>
+          <th>Telefone</th>
+          <th>Bairro</th>
+          <th class="right">Membros</th>
+          <th>Status</th>
+          <th class="nowrap">Ações</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for f in familias %}
+          <tr>
+            <td class="nowrap">{{ f.id }}</td>
+            <td><b>{{ f.responsavel_nome }}</b></td>
+            <td>{{ f.telefone or "-" }}</td>
+            <td>{{ f.bairro or "-" }}</td>
+            <td class="right">{{ f.qtd_membros or 0 }}</td>
+
+            <td>
+              {% if f.ativo %}
+                <span class="badge ok">Ativa</span>
+              {% else %}
+                <span class="badge off">Inativa</span>
+              {% endif %}
+            </td>
+
+            <td class="nowrap">
+              <div class="action-links">
+                <a href="/familias/{{ f.id }}/editar">Editar</a>
+
+                {% if f.ativo %}
+                  <form class="inline-form" method="post" action="/familias/{{ f.id }}/inativar">
+                    <button type="submit" class="btn btn-danger" style="padding:6px 10px;">
+                      Inativar
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" style="color: var(--muted);">Nenhuma família cadastrada.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+{% endblock %}

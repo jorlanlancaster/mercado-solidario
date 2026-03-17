@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+
+  <h1 class="page-title">Histórico de Atendimentos</h1>
+  <p class="page-subtitle">Consulte os atendimentos realizados e veja o detalhamento de cada registro.</p>
+
+  <div class="page-actions">
+    <div class="breadcrumbs">
+      <a href="/painel">Home</a>
+      <span>›</span>
+      <span>Atendimentos</span>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn btn-primary" href="/atendimentos/novo">Novo atendimento</a>
+      <a class="btn btn-ghost" href="/painel">Voltar</a>
+      <a class="btn btn-ghost" href="/logout">Sair</a>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="card" style="padding: 12px 14px; border-left: 4px solid rgba(22,163,74,.55);">
+        <span style="color:#166534; font-weight:700;">{{ messages[0] }}</span>
+      </div>
+      <div style="height: 12px;"></div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="nowrap">ID</th>
+          <th class="nowrap">Data</th>
+          <th>Família</th>
+          <th class="right nowrap">Total</th>
+          <th class="right nowrap">Itens</th>
+          <th class="nowrap">Ações</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for a in atendimentos %}
+          <tr>
+            <td class="nowrap">{{ a.id }}</td>
+            <td class="nowrap">{{ a.created_at|dt_br }}</td>
+            <td>{{ a.family.responsavel_nome }}</td>
+            <td class="right nowrap">R$ {{ a.total_valor }}</td>
+            <td class="right nowrap">{{ a.itens|length }}</td>
+            <td class="nowrap">
+              <div class="action-links">
+                <a href="/atendimentos/{{ a.id }}">Ver</a>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" style="color:#64748b; padding: 16px;">
+              Nenhum atendimento registrado.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+{% endblock %}

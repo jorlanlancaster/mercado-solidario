@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+{% block content %}
+
+  <h1 class="page-title">Novo atendimento (Crédito Solidário - R$)</h1>
+  <p class="page-subtitle">Registre um atendimento selecionando a família e os itens retirados (até 12).</p>
+
+  <div class="page-actions">
+    <div class="breadcrumbs">
+      <a href="/painel">Home</a>
+      <span>›</span>
+      <a href="/atendimentos">Atendimentos</a>
+      <span>›</span>
+      <span>Novo</span>
+    </div>
+
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <a class="btn btn-ghost" href="/painel">Voltar ao painel</a>
+      <a class="btn btn-ghost" href="/atendimentos">Ver atendimentos</a>
+      <a class="btn btn-ghost" href="/logout">Sair</a>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="card" style="border-color: rgba(239,68,68,.25); background: rgba(239,68,68,.06); margin-bottom: 14px;">
+        <div style="color:#b91c1c; font-weight:700;">{{ messages[0] }}</div>
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="card">
+    <form method="post" class="ms-form">
+
+      <!-- Família -->
+      <div class="ms-grid">
+        <div class="ms-field ms-full">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <label style="margin:0;">Família <span class="req">*</span></label>
+
+            <!-- Saldo (fixo no topo, sem duplicar total aqui) -->
+            <div id="saldoWrap" class="saldo-wrap" style="display:none;">
+              <span class="saldo-label">Saldo:</span>
+              <span id="saldoBadge" class="saldo-badge">R$ 0</span>
+            </div>
+          </div>
+
+          <select id="familiaSelect" name="familia_id" required
+            style="width:100%; border: 1px solid #e5e7eb; background:#f7f7f8; border-radius:10px; padding:12px 12px; outline:none; transition:.15s ease;">
+            <option value="">Selecione</option>
+            {% for f in familias %}
+              <option value="{{ f.id }}" data-saldo="{{ f.saldo_creditos or 0 }}">
+                {{ f.responsavel_nome }}
+              </option>
+            {% endfor %}
+          </select>
+
+          <small style="color: var(--muted); font-size:12px;">Escolha a família que será atendida.</small>
+        </div>
+      </div>
+
+      <div style="height:1px; background: rgba(15,23,42,.08); margin: 16px 0;"></div>
+
+      <!-- Itens -->
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <div class="page-title" style="font-size:16px; margin:0;">Itens (até 12)</div>
+
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div style="color: var(--muted); font-size:12px;">
+            Selecione o produto e informe a quantidade.
+          </div>
+          <button type="button" id="btnAddItem" class="btn btn-ghost">+ Adicionar item</button>
+        </div>
+      </div>
+
+      <div class="items-wrap">
+        {% for i in range(1,13) %}
+          <div class="item-row" data-index="{{ i }}" {% if i > 5 %}style="display:none;"{% endif %}>
+
+            <div class="ms-field">
+              <label>Produto {{ i }}</label>
+              <select class="produtoSelect" name="produto_{{ i }}"
+                style="width:100%; border: 1px solid #e5e7eb; background:#f7f7f8; border-radius:10px; padding:12px 12px; outline:none; transition:.15s ease;">
+                <option value="" data-preco="0">Produto</option>
+                {% for p in produtos %}
+                  <option
+                    value="{{ p.id }}"
+                    data-preco="{{ p.preco|int }}"
+                    data-nome="{{ p.nome }}"
+                  >
+                    {{ p.nome }} (Preço: R$ {{ p.preco|int }} | Estoque: {{ p.estoque_atual or 0 }})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="ms-field">
+              <label>Qtd</label>
+              <input
+                class="qtdInput"
+                type="number"
+                min="0"
+                step="1"
+                name="qtd_{{ i }}"
+                placeholder="Ex: 2"
+                inputmode="numeric"
+                value=""
+              />
+            </div>
+
+            <!-- Subtotal por linha -->
+            <div class="ms-field">
+              <label>Subtotal</label>
+              <div class="subtotal-box">
+                R$ <span class="subtotalValue">0</span>
+              </div>
+            </div>
+
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Totais (abaixo dos itens) -->
+      <div class="totais-wrap">
+        <div class="totais-row">
+          <div class="totais-item">
+            <span class="totais-label">Total (vai abater do saldo):</span>
+            <span id="totalBadge" class="totais-badge total-badge">R$ 0</span>
+          </div>
+
+          <div class="totais-item">
+            <span class="totais-label">Restante:</span>
+            <span id="restanteBadge" class="totais-badge restante-ok">R$ 0</span>
+          </div>
+        </div>
+
+        <div class="totais-hint">
+          Dica: se o <b>restante</b> ficar negativo, o sistema vai recusar o atendimento ao salvar.
+        </div>
+      </div>
+
+      <!-- Observação -->
+      <div class="ms-grid" style="margin-top: 10px;">
+        <div class="ms-field ms-full">
+          <label>Observação (opcional)</label>
+          <input name="observacao" placeholder="Ex: atendimento realizado após culto / observações gerais" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Registrar atendimento</button>
+        <a href="/painel" class="btn btn-ghost">Cancelar</a>
+      </div>
+
+    </form>
+  </div>
+
+  <script>
+    // + Adicionar item (mostra mais uma linha até 12)
+    (function(){
+      const btn = document.getElementById("btnAddItem");
+      const rows = Array.from(document.querySelectorAll(".item-row"));
+
+      function showNextRow(){
+        const hidden = rows.find(r => r.style.display === "none");
+        if (hidden){
+          hidden.style.display = "";
+          const sel = hidden.querySelector('select[name^="produto_"]');
+          if (sel) sel.focus();
+        }
+        const stillHidden = rows.some(r => r.style.display === "none");
+        if (!stillHidden){
+          btn.disabled = true;
+          btn.style.opacity = .6;
+          btn.style.cursor = "not-allowed";
+        }
+      }
+
+      btn.addEventListener("click", showNextRow);
+    })();
+
+    // Saldo (badge no topo) + Totais (abaixo)
+    (function(){
+      const familiaSelect = document.getElementById("familiaSelect");
+      const saldoWrap = document.getElementById("saldoWrap");
+      const saldoBadge = document.getElementById("saldoBadge");
+
+      const totalBadge = document.getElementById("totalBadge");
+      const restanteBadge = document.getElementById("restanteBadge");
+
+      let saldoAtual = 0;
+
+      function formatBR(n){
+        try { return (Number(n) || 0).toLocaleString("pt-BR"); } catch(e){ return String(n); }
+      }
+
+      function setSaldo(v){
+        saldoAtual = Number(v) || 0;
+        saldoWrap.style.display = "inline-flex";
+        saldoBadge.textContent = "R$ " + formatBR(saldoAtual);
+
+        // verde se >0, vermelho se 0
+        saldoBadge.classList.remove("saldo-ok", "saldo-zero");
+        if (saldoAtual > 0) saldoBadge.classList.add("saldo-ok");
+        else saldoBadge.classList.add("saldo-zero");
+
+        recalc();
+      }
+
+      function recalc(){
+        // soma subtotais das linhas visíveis (ou preenchidas)
+        const rows = Array.from(document.querySelectorAll(".item-row")).filter(r => r.style.display !== "none");
+        let total = 0;
+
+        rows.forEach(row => {
+          const sel = row.querySelector(".produtoSelect");
+          const qtdEl = row.querySelector(".qtdInput");
+          const subEl = row.querySelector(".subtotalValue");
+
+          const opt = sel ? sel.options[sel.selectedIndex] : null;
+          const preco = opt ? Number(opt.getAttribute("data-preco") || "0") : 0;
+          const qtd = Number(qtdEl ? qtdEl.value : 0) || 0;
+
+          const subtotal = Math.max(0, qtd) * Math.max(0, preco);
+          total += subtotal;
+
+          if (subEl) subEl.textContent = formatBR(subtotal);
+        });
+
+        const restante = (Number(saldoAtual) || 0) - total;
+
+        totalBadge.textContent = "R$ " + formatBR(total);
+
+        restanteBadge.textContent = "R$ " + formatBR(restante);
+        restanteBadge.classList.remove("restante-ok", "restante-neg");
+        if (restante >= 0) restanteBadge.classList.add("restante-ok");
+        else restanteBadge.classList.add("restante-neg");
+      }
+
+      // eventos
+      familiaSelect.addEventListener("change", function(){
+        const opt = familiaSelect.options[familiaSelect.selectedIndex];
+        const s = opt ? opt.getAttribute("data-saldo") : "0";
+        setSaldo(s);
+      });
+
+      document.querySelectorAll(".produtoSelect, .qtdInput").forEach(el => {
+        el.addEventListener("change", recalc);
+        el.addEventListener("input", recalc);
+      });
+
+      // inicializa se já vier selecionado
+      if (familiaSelect.value){
+        const opt = familiaSelect.options[familiaSelect.selectedIndex];
+        setSaldo(opt.getAttribute("data-saldo") || "0");
+      } else {
+        // mantém oculto até escolher
+        saldoWrap.style.display = "none";
+      }
+
+      // melhora visual do focus nos selects (igual inputs)
+      document.querySelectorAll('select[name="familia_id"], select[name^="produto_"]').forEach(function(sel){
+        sel.addEventListener('focus', function(){
+          sel.style.background = '#fff';
+          sel.style.borderColor = '#60a5fa';
+          sel.style.boxShadow = '0 0 0 4px rgba(96,165,250,0.18)';
+        });
+        sel.addEventListener('blur', function(){
+          sel.style.background = '#f7f7f8';
+          sel.style.borderColor = '#e5e7eb';
+          sel.style.boxShadow = 'none';
+        });
+      });
+
+      // forçar cálculo inicial
+      recalc();
+    })();
+  </script>
+
+  <style>
+    /* layout das linhas (produto + qtd + subtotal) */
+    .items-wrap{
+      display:flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .item-row{
+      display:grid;
+      grid-template-columns: 1fr 180px 180px;
+      gap: 12px;
+      align-items: end;
+    }
+    .subtotal-box{
+      width:100%;
+      border: 1px solid #e5e7eb;
+      background:#ffffff;
+      border-radius:10px;
+      padding:12px 12px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    /* saldo no topo */
+    .saldo-wrap{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 10px;
+      border: 1px solid rgba(15,23,42,.08);
+      background: rgba(255,255,255,.8);
+      border-radius: 12px;
+    }
+    .saldo-label{
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .saldo-badge{
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 12px;
+      border: 1px solid transparent;
+      background: rgba(148,163,184,.12);
+      color: #0f172a;
+    }
+    .saldo-ok{
+      background: rgba(22,163,74,.10);
+      border-color: rgba(22,163,74,.25);
+      color: #16a34a;
+    }
+    .saldo-zero{
+      background: rgba(239,68,68,.10);
+      border-color: rgba(239,68,68,.25);
+      color: #ef4444;
+    }
+
+    /* totais abaixo */
+    .totais-wrap{
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(15,23,42,.08);
+    }
+    .totais-row{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .totais-item{
+      display:flex;
+      align-items:center;
+      gap: 8px;
+    }
+    .totais-label{
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .totais-badge{
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 12px;
+      border: 1px solid rgba(15,23,42,.08);
+      background: rgba(255,255,255,.9);
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    .total-badge{
+      background: rgba(239,68,68,.10);
+      border-color: rgba(239,68,68,.25);
+      color: #ef4444; /* total em vermelho (vai abater do saldo) */
+    }
+    .restante-ok{
+      background: rgba(22,163,74,.10);
+      border-color: rgba(22,163,74,.25);
+      color: #16a34a;
+    }
+    .restante-neg{
+      background: rgba(239,68,68,.10);
+      border-color: rgba(239,68,68,.25);
+      color: #ef4444;
+    }
+    .totais-hint{
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    @media (max-width: 980px){
+      .item-row{
+        grid-template-columns: 1fr;
+      }
+      .totais-row{
+        justify-content: flex-start;
+      }
+      .totais-hint{
+        text-align: left;
+      }
+    }
+  </style>
+
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+
+  <h1 class="page-title">Conceder créditos</h1>
+  <p class="page-subtitle">Adicione créditos para a família selecionada e registre uma observação (se necessário).</p>
+
+  <div class="page-actions">
+    <div class="breadcrumbs">
+      <a href="/painel">Home</a>
+      <span>›</span>
+      <a href="/creditos">Créditos</a>
+      <span>›</span>
+      <span>Conceder</span>
+    </div>
+
+    <div style="display:flex; gap:10px; align-items:center;">
+      <a class="btn btn-ghost" href="/creditos">Voltar</a>
+      <a class="btn btn-ghost" href="/logout">Sair</a>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="card" style="border-color: rgba(239,68,68,.25); background: rgba(239,68,68,.06); color:#991b1b; margin-bottom: 14px;">
+        {{ messages[0] }}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="card">
+    <div style="margin-bottom: 14px;">
+      <div style="font-size:12px; color: var(--muted); font-weight:700; text-transform: uppercase; letter-spacing:.02em;">
+        Família
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:6px;">
+        <div style="font-weight:800; color: var(--text); font-size:16px;">
+          {{ familia.responsavel_nome }}
+        </div>
+        <span class="badge ok">Saldo atual: {{ familia.saldo_creditos or 0 }}</span>
+      </div>
+    </div>
+
+    <form method="post" class="ms-form">
+      <div class="ms-grid">
+
+        <div class="ms-field">
+          <label>Quantidade (créditos) <span class="req">*</span></label>
+          <input
+            type="number"
+            name="quantidade"
+            min="1"
+            step="1"
+            placeholder="Ex: 50"
+            required
+          />
+        </div>
+
+        <div class="ms-field">
+          <label>Observação (opcional)</label>
+          <input
+            name="observacao"
+            placeholder="Ex: crédito referente ao mês / ajuste / apoio emergencial"
+          />
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Salvar</button>
+        <a class="btn btn-ghost" href="/creditos">Cancelar</a>
+      </div>
+    </form>
+  </div>
+
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ "Editar família" if familia else "Nova família" }}</h1>
+    <p class="page-subtitle">
+      {{ "Atualize os dados da família cadastrada." if familia else "Cadastre uma nova família para iniciar os atendimentos." }}
+    </p>
+
+    <div class="breadcrumb">
+      <a href="/painel">Home</a>
+      <span>›</span>
+      <a href="/familias">Famílias</a>
+      <span>›</span>
+      <span>{{ "Editar" if familia else "Nova" }}</span>
+    </div>
+  </div>
+
+  <div class="page-actions">
+    <a class="btn btn-ghost" href="/familias">Voltar</a>
+    <a class="btn btn-ghost" href="/logout">Sair</a>
+  </div>
+</div>
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="alert alert-danger">{{ messages[0] }}</div>
+  {% endif %}
+{% endwith %}
+
+<div class="card">
+  <form method="post" class="ms-form">
+
+    <div class="ms-grid">
+      <div class="ms-field">
+        <label for="responsavel_nome">Nome do responsável <span class="req">*</span></label>
+        <input
+          id="responsavel_nome"
+          name="responsavel_nome"
+          value="{{ familia.responsavel_nome if familia else '' }}"
+          placeholder="Ex: Maria Silva"
+          required
+        />
+      </div>
+
+      <div class="ms-field">
+        <label for="telefone">Telefone</label>
+        <input
+          id="telefone"
+          name="telefone"
+          value="{{ familia.telefone if familia else '' }}"
+          placeholder="Ex: (71) 99999-9999"
+          type="tel"
+        />
+      </div>
+
+      <div class="ms-field">
+        <label for="bairro">Bairro</label>
+        <input
+          id="bairro"
+          name="bairro"
+          value="{{ familia.bairro if familia else '' }}"
+          placeholder="Ex: Pituba"
+        />
+      </div>
+
+      <div class="ms-field">
+        <label for="qtd_membros">Quantidade de membros</label>
+        <input
+          id="qtd_membros"
+          name="qtd_membros"
+          value="{{ familia.qtd_membros if familia and familia.qtd_membros else '' }}"
+          placeholder="Ex: 4"
+          type="number" min="0"
+          
+        />
+      </div>
+
+      <div class="ms-field ms-full">
+        <label for="endereco">Endereço</label>
+        <input
+          id="endereco"
+          name="endereco"
+          value="{{ familia.endereco if familia else '' }}"
+          placeholder="Ex: Rua X, nº 10, Apt 203"
+        />
+      </div>
+
+      <div class="ms-field ms-full">
+        <label for="observacoes">Observações</label>
+        <input
+          id="observacoes"
+          name="observacoes"
+          value="{{ familia.observacoes if familia else '' }}"
+          placeholder="Ex: necessidades específicas, referências, etc."
+        />
+      </div>
+
+      {% if familia %}
+        <div class="ms-field ms-full">
+          <label class="ms-check">
+            <input type="checkbox" name="ativo" {% if familia.ativo %}checked{% endif %} />
+            <span>Família ativa</span>
+          </label>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Salvar</button>
+      <a href="/familias" class="btn btn-ghost">Cancelar</a>
+    </div>
+
+  </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+
+  <h1 class="page-title">Detalhe do Atendimento</h1>
+  <p class="page-subtitle">Veja as informações do atendimento e os itens registrados.</p>
+
+  <div class="page-actions">
+    <div class="breadcrumbs">
+      <a href="/painel">Home</a>
+      <span>›</span>
+      <a href="/atendimentos">Atendimentos</a>
+      <span>›</span>
+      <span>Detalhe</span>
+    </div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn btn-ghost" href="/atendimentos">Voltar</a>
+      <a class="btn btn-ghost" href="/painel">Painel</a>
+      <a class="btn btn-ghost" href="/logout">Sair</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:grid; grid-template-columns: repeat(2, minmax(240px, 1fr)); gap: 14px;">
+      <div>
+        <div style="font-size:12px; color:#64748b; font-weight:700; margin-bottom:6px;">ID</div>
+        <div style="font-size:16px; font-weight:800; color:#0f172a;">#{{ atendimento.id }}</div>
+      </div>
+
+      <div>
+        <div style="font-size:12px; color:#64748b; font-weight:700; margin-bottom:6px;">Data</div>
+        <div style="font-size:14px; font-weight:700; color:#0f172a;">{{ atendimento.created_at|dt_br }}</div>
+      </div>
+
+      <div>
+        <div style="font-size:12px; color:#64748b; font-weight:700; margin-bottom:6px;">Família</div>
+        <div style="font-size:14px; font-weight:700; color:#0f172a;">{{ atendimento.family.responsavel_nome }}</div>
+      </div>
+
+      <div>
+        <div style="font-size:12px; color:#64748b; font-weight:700; margin-bottom:6px;">Total</div>
+        <div style="font-size:16px; font-weight:900; color:#0f172a;">R$ {{ atendimento.total_valor }}</div>
+      </div>
+
+      <div style="grid-column: 1 / -1;">
+        <div style="font-size:12px; color:#64748b; font-weight:700; margin-bottom:6px;">Observação</div>
+        <div style="font-size:14px; color:#0f172a;">
+          {{ atendimento.observacao or "-" }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="height: 14px;"></div>
+
+  <div class="card">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px;">
+      <div style="font-weight:900; color:#0f172a;">Itens do atendimento</div>
+      <div style="font-size:13px; color:#64748b;">
+        Total de itens: <b style="color:#0f172a;">{{ atendimento.itens|length }}</b>
+      </div>
+    </div>
+
+    {% if atendimento.itens and atendimento.itens|length > 0 %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th class="right nowrap">Qtd</th>
+            <th class="right nowrap">Preço (R$)</th>
+            <th class="right nowrap">Subtotal (R$)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in atendimento.itens %}
+            <tr>
+              <td>{{ item.product.nome if item.product else "-" }}</td>
+              <td class="right nowrap">{{ item.quantidade }}</td>
+              <td class="right nowrap">R$ {{ item.preco_unitario }}</td>
+              <td class="right nowrap"><b>R$ {{ item.subtotal }}</b></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div style="color:#64748b; padding: 10px 2px;">
+        Nenhum item registrado neste atendimento.
+      </div>
+    {% endif %}
+  </div>
+
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+
+  <h1 class="page-title">Doações (Entradas de Estoque)</h1>
+  <p class="page-subtitle">Gerencie as doações registradas e visualize o resumo de itens de cada entrada.</p>
+
+  <div class="page-actions">
+    <div class="breadcrumbs">
+      <a href="/painel">Home</a>
+      <span>›</span>
+      <span>Doações</span>
+    </div>
+
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap: wrap;">
+      <a class="btn btn-primary" href="/doacoes/nova">Nova doação</a>
+      <a class="btn btn-ghost" href="/painel">Voltar</a>
+      <a class="btn btn-ghost" href="/logout">Sair</a>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="card" style="margin-bottom: 14px; border-color: rgba(22,163,74,.20); background: rgba(22,163,74,.06);">
+        <div style="color:#166534; font-weight:700;">{{ messages[0] }}</div>
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th class="nowrap">ID</th>
+          <th class="nowrap">Data</th>
+          <th>Origem</th>
+          <th>Itens (resumo)</th>
+          <th>Observação</th>
+          <th class="nowrap">Ações</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for d in doacoes %}
+          <tr>
+            <td class="nowrap">{{ d.id }}</td>
+            <td class="nowrap">{{ d.created_at|dt_br }}</td>
+            <td>{{ d.origem or "-" }}</td>
+
+            <td>
+              {% if d.itens and d.itens|length > 0 %}
+                {% for it in d.itens[:5] %}
+                  <span style="font-weight:700;">{{ it.product.nome }}</span>
+                  <span style="color: var(--muted);">x{{ it.qtd if it.qtd is defined else it.quantidade }}</span>
+                  {% if not loop.last %}<span style="color: var(--muted);">, </span>{% endif %}
+                {% endfor %}
+                {% if d.itens|length > 5 %}
+                  <span style="color: var(--muted);">...</span>
+                {% endif %}
+              {% else %}
+                <span style="color: var(--muted);">-</span>
+              {% endif %}
+            </td>
+
+            <td>{{ d.observacao or "-" }}</td>
+
+            <td class="nowrap">
+              <div class="action-links">
+                <a href="/doacoes/{{ d.id }}">Ver</a>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" style="color: var(--muted);">
+              Nenhuma doação registrada.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+{% endblock %}

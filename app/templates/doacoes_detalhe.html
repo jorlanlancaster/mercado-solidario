@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+
+  <h1 class="page-title">Detalhe da Doação #{{ doacao.id }}</h1>
+  <p class="page-subtitle">Veja a origem, observação e os itens registrados nesta doação.</p>
+
+  <div class="page-actions">
+    <div class="breadcrumbs">
+      <a href="/painel">Home</a>
+      <span>›</span>
+      <a href="/doacoes">Doações</a>
+      <span>›</span>
+      <span>Detalhe</span>
+    </div>
+
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap: wrap;">
+      <a class="btn btn-ghost" href="/doacoes">Voltar às doações</a>
+      <a class="btn btn-ghost" href="/painel">Painel</a>
+      <a class="btn btn-ghost" href="/logout">Sair</a>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px;">
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+      <div>
+        <div style="color:var(--muted); font-size:12px; font-weight:800; text-transform: uppercase;">Data</div>
+        <div style="font-weight:800;">
+          {{ doacao.created_at|dt_br("%d/%m/%Y %H:%M") if doacao.created_at else "-" }}
+        </div>
+      </div>
+
+      <div>
+        <div style="color:var(--muted); font-size:12px; font-weight:800; text-transform: uppercase;">Origem</div>
+        <div style="font-weight:800;">{{ doacao.origem or "-" }}</div>
+      </div>
+
+      <div style="grid-column: 1 / -1;">
+        <div style="color:var(--muted); font-size:12px; font-weight:800; text-transform: uppercase;">Observação</div>
+        <div>{{ doacao.observacao or "-" }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="page-title" style="font-size:16px; margin-bottom: 10px;">Itens doados</div>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th class="right">Quantidade</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in doacao.itens %}
+          <tr>
+            <td style="font-weight:700;">{{ it.product.nome }}</td>
+            <td class="right nowrap">
+              {{ it.qtd if it.qtd is defined else it.quantidade }}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="2" style="color: var(--muted);">Nenhum item encontrado.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+{% endblock %}

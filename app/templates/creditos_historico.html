@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+
+  <h1 class="page-title">Histórico de Créditos — {{ familia.responsavel_nome }}</h1>
+  <p class="page-subtitle">Acompanhe as entradas e saídas de créditos vinculadas à família.</p>
+
+  <div class="page-actions">
+    <div class="breadcrumbs">
+      <a href="/painel">Home</a>
+      <span>›</span>
+      <a href="/creditos">Créditos</a>
+      <span>›</span>
+      <span>Histórico</span>
+    </div>
+
+    <div style="display:flex; gap:10px; align-items:center;">
+      <a class="btn btn-ghost" href="/creditos">Voltar</a>
+      <a class="btn btn-ghost" href="/painel">Painel</a>
+      <a class="btn btn-ghost" href="/logout">Sair</a>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 14px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap: 12px; flex-wrap:wrap;">
+      <div>
+        <div style="font-size:12px; color: var(--muted); font-weight:700; text-transform: uppercase; letter-spacing:.02em;">
+          Saldo atual
+        </div>
+        <div style="font-size:18px; font-weight:800; color: var(--text); margin-top:4px;">
+          R$ {{ familia.saldo_creditos or 0 }}
+        </div>
+      </div>
+
+      {# Badge (verde se saldo > 0, cinza se 0) #}
+      {% if (familia.saldo_creditos or 0) > 0 %}
+        <span class="badge ok">Saldo positivo</span>
+      {% else %}
+        <span class="badge off">Sem saldo</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Tipo</th>
+          <th class="right">Valor (R$)</th>
+          <th>Descrição</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for h in historico %}
+          <tr>
+            <td class="nowrap">{{ h.created_at|dt_br }}</td>
+
+            <td>
+              {% if h.tipo == "entrada" %}
+                <span class="badge ok">Entrada</span>
+              {% else %}
+                <span class="badge" style="color: #b45309; background: rgba(245,158,11,.10); border-color: rgba(245,158,11,.25);">Saída</span>
+              {% endif %}
+            </td>
+
+            <td class="right nowrap">R$ {{ h.valor }}</td>
+
+
+            <td>{{ h.descricao or "-" }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="4" style="color: var(--muted);">
+              Nenhum lançamento encontrado.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+{% endblock %}
